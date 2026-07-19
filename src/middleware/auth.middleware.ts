@@ -41,6 +41,7 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
 
     next();
   } catch (err) {
+    console.error('DEBUG - Auth Middleware Exception:', err);
     const error: any = new Error('Invalid or expired token');
     error.statusCode = 401;
     next(error);
