@@ -5,7 +5,7 @@ import logger from '../../utils/logger';
 export class WebhooksController {
   static async metaWebhook(req: Request, res: Response, next: NextFunction) {
     try {
-      const organizationId = req.params.orgId; // Passed in URL
+      const organizationId = req.params.orgId as string; // Passed in URL
       
       // Meta webhook verification
       if (req.method === 'GET') {
@@ -31,7 +31,7 @@ export class WebhooksController {
 
   static async googleWebhook(req: Request, res: Response, next: NextFunction) {
     try {
-      const organizationId = req.params.orgId;
+      const organizationId = req.params.orgId as string;
       // Google webhook uses a different verification system if any, or just a simple POST
       
       await WebhooksService.processGoogleLead(organizationId, req.body);

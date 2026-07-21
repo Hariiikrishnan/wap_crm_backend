@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
 import { prisma } from '../../server';
 import { generateTokens, verifyRefreshToken } from '../../utils/jwt';
+import { EmailService } from '../../services/email.service';
 
 export class AuthService {
   static async registerBusiness(data: any) {
@@ -50,7 +51,6 @@ export class AuthService {
       organizationId: result.organization.id,
       roleId: result.ownerRole.id,
     });
-
     return {
       user: {
         id: result.user.id,

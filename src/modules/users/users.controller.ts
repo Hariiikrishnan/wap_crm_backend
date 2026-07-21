@@ -23,7 +23,7 @@ export class UsersController {
 
   static async update(req: AuthRequest, res: Response, next: NextFunction) {
     try {
-      const user = await UsersService.updateUser(req.user!.organizationId, req.params.id, req.body);
+      const user = await UsersService.updateUser(req.user!.organizationId, req.params.id as string, req.body);
       res.status(200).json({ success: true, message: 'User updated successfully', data: user });
     } catch (error) {
       next(error);
@@ -32,7 +32,7 @@ export class UsersController {
 
   static async deactivate(req: AuthRequest, res: Response, next: NextFunction) {
     try {
-      await UsersService.deactivateUser(req.user!.organizationId, req.params.id);
+      await UsersService.deactivateUser(req.user!.organizationId, req.params.id as string);
       res.status(200).json({ success: true, message: 'User deactivated successfully' });
     } catch (error) {
       next(error);

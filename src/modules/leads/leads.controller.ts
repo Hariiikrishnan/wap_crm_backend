@@ -23,7 +23,7 @@ export class LeadsController {
 
   static async getById(req: AuthRequest, res: Response, next: NextFunction) {
     try {
-      const lead = await LeadsService.getLeadById(req.user!.organizationId, req.params.id);
+      const lead = await LeadsService.getLeadById(req.user!.organizationId, req.params.id as string);
       if (!lead) {
         return res.status(404).json({ success: false, message: 'Lead not found' });
       }
@@ -35,7 +35,7 @@ export class LeadsController {
 
   static async update(req: AuthRequest, res: Response, next: NextFunction) {
     try {
-      const lead = await LeadsService.updateLead(req.user!.organizationId, req.params.id, req.body, req.user!.id);
+      const lead = await LeadsService.updateLead(req.user!.organizationId, req.params.id as string, req.body, req.user!.id);
       res.status(200).json({ success: true, message: 'Lead updated successfully', data: lead });
     } catch (error) {
       next(error);
@@ -44,7 +44,7 @@ export class LeadsController {
 
   static async assign(req: AuthRequest, res: Response, next: NextFunction) {
     try {
-      const assignment = await LeadsService.assignLead(req.user!.organizationId, req.params.id, req.body.userId);
+      const assignment = await LeadsService.assignLead(req.user!.organizationId, req.params.id as string, req.body.userId);
       res.status(200).json({ success: true, message: 'Lead assigned successfully', data: assignment });
     } catch (error) {
       next(error);
@@ -63,8 +63,31 @@ export class LeadsController {
 
   static async delete(req: AuthRequest, res: Response, next: NextFunction) {
     try {
-      await LeadsService.deleteLead(req.user!.organizationId, req.params.id);
+      await LeadsService.deleteLead(req.user!.organizationId, req.params.id as string);
       res.status(200).json({ success: true, message: 'Lead deleted successfully' });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async uploadCsv(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const file = (req as any).file;
+      if (!file) {
+        return res.status(400).json({ success: false, message: 'No CSV file uploaded' });
+      }
+
+      const result = await LeadsService.processCsvUpload(
+        req.user!.organizationId,
+        req.user!.id,
+        file.buffer
+      );
+
+      res.status(200).json({
+        success: true,
+        message: 'CSV uploaded and processed successfully',
+        data: result,
+      });
     } catch (error) {
       next(error);
     }

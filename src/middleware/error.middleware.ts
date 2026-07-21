@@ -14,7 +14,7 @@ export const globalErrorHandler = (
     return res.status(400).json({
       success: false,
       message: 'Validation Error',
-      errors: err.errors,
+      errors: (err as any).errors || (err as any).issues,
     });
   }
 

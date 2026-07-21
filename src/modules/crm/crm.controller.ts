@@ -32,7 +32,7 @@ export class CrmController {
 
   static async updateFollowUp(req: AuthRequest, res: Response, next: NextFunction) {
     try {
-      const followUp = await CrmService.updateFollowUp(req.user!.organizationId, req.params.id, req.body);
+      const followUp = await CrmService.updateFollowUp(req.user!.organizationId, req.params.id as string, req.body);
       res.status(200).json({ success: true, message: 'Follow-up updated successfully', data: followUp });
     } catch (error) {
       next(error);

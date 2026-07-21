@@ -27,7 +27,7 @@ export const updateLeadSchema = z.object({
 export const bulkUpdateSchema = z.object({
   body: z.object({
     leadIds: z.array(z.string().uuid()),
-    data: z.record(z.any()),
+    data: z.record(z.string(), z.any()),
   }),
 });
 
