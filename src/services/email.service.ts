@@ -6,7 +6,7 @@ const resendApiKey = process.env.RESEND_API_KEY || 're_test123';
 const resend = new Resend(resendApiKey);
 
 // A realistic default from email
-const defaultFromEmail = process.env.FROM_EMAIL || 'onboarding@resend.dev';
+const defaultFromEmail = process.env.FROM_EMAIL || 'onboarding@noreply.greenpilot.in';
 
 export class EmailService {
   /**
