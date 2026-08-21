@@ -92,4 +92,27 @@ export class LeadsController {
       next(error);
     }
   }
+
+  static async getMessages(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const messages = await LeadsService.getMessages(req.user!.organizationId, req.params.id as string);
+      res.status(200).json({ success: true, data: messages });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async sendMessage(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const msg = await LeadsService.sendMessage(
+        req.user!.organizationId,
+        req.params.id as string,
+        req.body.text,
+        'agent'
+      );
+      res.status(200).json({ success: true, data: msg });
+    } catch (error) {
+      next(error);
+    }
+  }
 }

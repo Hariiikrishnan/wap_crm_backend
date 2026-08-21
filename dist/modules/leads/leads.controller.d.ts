@@ -8,4 +8,7 @@ export declare class LeadsController {
     static assign(req: AuthRequest, res: Response, next: NextFunction): Promise<void>;
     static bulkUpdate(req: AuthRequest, res: Response, next: NextFunction): Promise<void>;
     static delete(req: AuthRequest, res: Response, next: NextFunction): Promise<void>;
+    static uploadCsv(req: AuthRequest, res: Response, next: NextFunction): Promise<Response<any, Record<string, any>>>;
+    static getMessages(req: AuthRequest, res: Response, next: NextFunction): Promise<void>;
+    static sendMessage(req: AuthRequest, res: Response, next: NextFunction): Promise<void>;
 }

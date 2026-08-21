@@ -11,14 +11,14 @@ const meta_service_1 = require("../services/whatsapp/meta.service");
 const twilio_service_1 = require("../services/whatsapp/twilio.service");
 exports.whatsappQueue = new bullmq_1.Queue('whatsapp', { connection: redis_1.redis });
 const worker = new bullmq_1.Worker('whatsapp', async (job) => {
-    const { provider, from, to, message, templateName, languageCode, components } = job.data;
+    const { provider, from, to, message, templateName, languageCode, components, systemToken } = job.data;
     logger_1.default.info(`Processing whatsapp job ${job.id}`);
     if (provider === 'meta') {
         if (templateName) {
-            await meta_service_1.MetaWhatsAppService.sendTemplate(from, to, templateName, languageCode, components);
+            await meta_service_1.MetaWhatsAppService.sendTemplate(from, to, templateName, languageCode, components, systemToken);
         }
         else {
-            await meta_service_1.MetaWhatsAppService.sendMessage(from, to, message);
+            await meta_service_1.MetaWhatsAppService.sendMessage(from, to, message, systemToken);
         }
     }
     else if (provider === 'twilio') {

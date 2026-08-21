@@ -1,8 +1,8 @@
 import axios from 'axios';
 
 export class MetaWhatsAppService {
-  private static getHeaders() {
-    const token = process.env.META_WHATSAPP_TOKEN;
+  private static getHeaders(systemToken?: string) {
+    const token = systemToken || process.env.META_WHATSAPP_TOKEN;
     if (!token) throw new Error('META_WHATSAPP_TOKEN is not configured');
     return {
       'Authorization': `Bearer ${token}`,
@@ -10,7 +10,7 @@ export class MetaWhatsAppService {
     };
   }
 
-  static async sendMessage(phoneNumberId: string, to: string, message: string) {
+  static async sendMessage(phoneNumberId: string, to: string, message: string, systemToken?: string) {
     try {
       const url = `https://graph.facebook.com/v17.0/${phoneNumberId}/messages`;
       const payload = {
@@ -20,7 +20,7 @@ export class MetaWhatsAppService {
         text: { body: message },
       };
 
-      const response = await axios.post(url, payload, { headers: this.getHeaders() });
+      const response = await axios.post(url, payload, { headers: this.getHeaders(systemToken) });
       return response.data;
     } catch (error) {
       console.error('Error sending Meta WhatsApp message:', error);
@@ -28,7 +28,7 @@ export class MetaWhatsAppService {
     }
   }
 
-  static async sendTemplate(phoneNumberId: string, to: string, templateName: string, languageCode: string, components: any[]) {
+  static async sendTemplate(phoneNumberId: string, to: string, templateName: string, languageCode: string, components: any[], systemToken?: string) {
     try {
       const url = `https://graph.facebook.com/v17.0/${phoneNumberId}/messages`;
       const payload = {
@@ -42,10 +42,10 @@ export class MetaWhatsAppService {
         },
       };
 
-      const response = await axios.post(url, payload, { headers: this.getHeaders() });
+      const response = await axios.post(url, payload, { headers: this.getHeaders(systemToken) });
       return response.data;
-    } catch (error) {
-      console.error('Error sending Meta WhatsApp template:', error);
+    } catch (error: any) {
+      console.error('Error sending Meta WhatsApp template:', error.response?.data || error.message);
       throw error;
     }
   }

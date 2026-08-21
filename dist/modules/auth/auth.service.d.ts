@@ -7,15 +7,15 @@ export declare class AuthService {
             lastName: string;
         };
         organization: {
-            id: string;
-            name: string;
             industry: string | null;
-            address: string | null;
-            timezone: string;
-            logoUrl: string | null;
+            id: string;
             createdAt: Date;
             updatedAt: Date;
             deletedAt: Date | null;
+            name: string;
+            address: string | null;
+            timezone: string;
+            logoUrl: string | null;
         };
         tokens: {
             accessToken: string;
@@ -31,15 +31,15 @@ export declare class AuthService {
             role: string;
         };
         organization: {
-            id: string;
-            name: string;
             industry: string | null;
-            address: string | null;
-            timezone: string;
-            logoUrl: string | null;
+            id: string;
             createdAt: Date;
             updatedAt: Date;
             deletedAt: Date | null;
+            name: string;
+            address: string | null;
+            timezone: string;
+            logoUrl: string | null;
         };
         tokens: {
             accessToken: string;

@@ -23,6 +23,10 @@ router.get('/:id', authorize(['leads:read']), LeadsController.getById);
 router.put('/:id', authorize(['leads:write']), validate(updateLeadSchema), LeadsController.update);
 router.delete('/:id', authorize(['leads:delete']), LeadsController.delete);
 
+// Chat & Messages
+router.get('/:id/messages', authorize(['leads:read']), LeadsController.getMessages);
+router.post('/:id/messages', authorize(['leads:write']), LeadsController.sendMessage);
+
 // Assignments
 router.post('/:id/assign', authorize(['leads:assign']), validate(assignLeadSchema), LeadsController.assign);
 

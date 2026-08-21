@@ -11,6 +11,7 @@ import leadsRoutes from '../modules/leads/leads.routes';
 import crmRoutes from '../modules/crm/crm.routes';
 import analyticsRoutes from '../modules/analytics/analytics.routes';
 import webhooksRoutes from '../modules/webhooks/webhooks.routes';
+import integrationsRoutes from '../modules/integrations/integrations.routes';
 import billingRoutes from '../modules/billing/billing.routes';
 import settingsRoutes from '../modules/settings/settings.routes';
 import { setupSwagger } from '../config/swagger';
@@ -52,6 +53,7 @@ app.use('/api/v1/leads', leadsRoutes);
 app.use('/api/v1/crm', crmRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
 app.use('/api/v1/webhooks', webhooksRoutes);
+app.use('/api/v1/integrations', integrationsRoutes);
 app.use('/api/v1/billing', billingRoutes);
 app.use('/api/v1/settings', settingsRoutes);
 

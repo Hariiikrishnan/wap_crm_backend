@@ -2,10 +2,13 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthController = void 0;
 const auth_service_1 = require("./auth.service");
+const email_service_1 = require("../../services/email.service");
 class AuthController {
     static async register(req, res, next) {
         try {
             const result = await auth_service_1.AuthService.registerBusiness(req.body);
+            // Fire and forget welcome email
+            email_service_1.EmailService.sendWelcomeEmail(result.user.email, result.user.firstName);
             res.status(201).json({
                 success: true,
                 message: 'Business registered successfully',

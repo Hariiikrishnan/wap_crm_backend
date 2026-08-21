@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.WebhooksService = void 0;
 const server_1 = require("../../server");
 const crypto_1 = __importDefault(require("crypto"));
+const socket_1 = require("../../utils/socket");
 class WebhooksService {
     static async processMetaLead(organizationId, payload) {
         // 1. Log webhook
@@ -46,6 +47,32 @@ class WebhooksService {
                 description: `Lead created via Meta Ads Webhook`,
             },
         });
+        try {
+            const io = (0, socket_1.getIO)();
+            io.to(`org-${organizationId}`).emit('new-lead', { source: 'Meta Ads', lead });
+        }
+        catch (e) {
+            // Ignore if socket not ready
+        }
+        // ============================================
+        // TRIGGER AI QUALIFICATION QUESTIONS VIA WHATSAPP (REAL API)
+        // ============================================
+        if (lead.phone) {
+            const integration = await server_1.prisma.integration.findUnique({
+                where: { organizationId }
+            });
+            const { whatsappQueue } = require('../../queues/whatsapp.queue');
+            // For the first outbound contact, Meta REQUIRES a pre-approved template.
+            whatsappQueue.add('whatsapp-reply', {
+                provider: 'meta',
+                from: integration?.metaWhatsappPhoneId || process.env.META_WHATSAPP_PHONE_ID || 'dummy_phone_id',
+                to: lead.phone,
+                templateName: 'hello_world',
+                languageCode: 'en_US',
+                systemToken: integration?.metaSystemToken || process.env.META_WHATSAPP_TOKEN,
+                components: []
+            });
+        }
         return lead;
     }
     static async processGoogleLead(organizationId, payload) {
@@ -85,6 +112,13 @@ class WebhooksService {
                 description: `Lead created via Google Ads Webhook`,
             },
         });
+        try {
+            const io = (0, socket_1.getIO)();
+            io.to(`org-${organizationId}`).emit('new-lead', { source: 'Google Ads', lead });
+        }
+        catch (e) {
+            // Ignore if socket not ready
+        }
         return lead;
     }
     static verifyMetaSignature(payload, signature, appSecret) {

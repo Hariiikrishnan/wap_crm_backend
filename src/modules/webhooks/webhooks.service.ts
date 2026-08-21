@@ -1,5 +1,6 @@
 import { prisma } from '../../server';
 import crypto from 'crypto';
+import { getIO } from '../../utils/socket';
 
 export class WebhooksService {
   static async processMetaLead(organizationId: string, payload: any) {
@@ -45,6 +46,33 @@ export class WebhooksService {
         description: `Lead created via Meta Ads Webhook`,
       },
     });
+
+    try {
+      const io = getIO();
+      io.to(`org-${organizationId}`).emit('new-lead', { source: 'Meta Ads', lead });
+    } catch (e) {
+      // Ignore if socket not ready
+    }
+
+    // ============================================
+    // TRIGGER AI QUALIFICATION QUESTIONS VIA WHATSAPP (REAL API)
+    // ============================================
+    if (lead.phone) {
+      const integration = await prisma.integration.findUnique({
+        where: { organizationId }
+      });
+      const { whatsappQueue } = require('../../queues/whatsapp.queue');
+      // For the first outbound contact, Meta REQUIRES a pre-approved template.
+      whatsappQueue.add('whatsapp-reply', {
+        provider: 'meta',
+        from: integration?.metaWhatsappPhoneId || process.env.META_WHATSAPP_PHONE_ID || 'dummy_phone_id',
+        to: lead.phone,
+        templateName: 'hello_world',
+        languageCode: 'en_US',
+        systemToken: integration?.metaSystemToken || process.env.META_WHATSAPP_TOKEN,
+        components: [] 
+      });
+    }
 
     return lead;
   }
@@ -92,6 +120,13 @@ export class WebhooksService {
         description: `Lead created via Google Ads Webhook`,
       },
     });
+
+    try {
+      const io = getIO();
+      io.to(`org-${organizationId}`).emit('new-lead', { source: 'Google Ads', lead });
+    } catch (e) {
+      // Ignore if socket not ready
+    }
 
     return lead;
   }

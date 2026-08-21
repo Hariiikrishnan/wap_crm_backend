@@ -9,14 +9,14 @@ export const whatsappQueue = new Queue('whatsapp', { connection: redis });
 const worker = new Worker(
   'whatsapp',
   async (job) => {
-    const { provider, from, to, message, templateName, languageCode, components } = job.data;
+    const { provider, from, to, message, templateName, languageCode, components, systemToken } = job.data;
     logger.info(`Processing whatsapp job ${job.id}`);
 
     if (provider === 'meta') {
       if (templateName) {
-        await MetaWhatsAppService.sendTemplate(from, to, templateName, languageCode, components);
+        await MetaWhatsAppService.sendTemplate(from, to, templateName, languageCode, components, systemToken);
       } else {
-        await MetaWhatsAppService.sendMessage(from, to, message);
+        await MetaWhatsAppService.sendMessage(from, to, message, systemToken);
       }
     } else if (provider === 'twilio') {
       if (templateName) {

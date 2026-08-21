@@ -8,8 +8,8 @@ export declare const createLeadSchema: z.ZodObject<{
         leadSource: z.ZodString;
         campaign: z.ZodOptional<z.ZodString>;
         priority: z.ZodOptional<z.ZodEnum<{
-            High: "High";
             Low: "Low";
+            High: "High";
             Medium: "Medium";
         }>>;
     }, z.core.$strip>;
@@ -23,8 +23,8 @@ export declare const updateLeadSchema: z.ZodObject<{
         currentStatus: z.ZodOptional<z.ZodString>;
         qualificationStatus: z.ZodOptional<z.ZodString>;
         priority: z.ZodOptional<z.ZodEnum<{
-            High: "High";
             Low: "Low";
+            High: "High";
             Medium: "Medium";
         }>>;
     }, z.core.$strip>;
@@ -32,7 +32,7 @@ export declare const updateLeadSchema: z.ZodObject<{
 export declare const bulkUpdateSchema: z.ZodObject<{
     body: z.ZodObject<{
         leadIds: z.ZodArray<z.ZodString>;
-        data: z.ZodRecord<z.ZodAny, z.core.SomeType>;
+        data: z.ZodRecord<z.ZodString, z.ZodAny>;
     }, z.core.$strip>;
 }, z.core.$strip>;
 export declare const assignLeadSchema: z.ZodObject<{

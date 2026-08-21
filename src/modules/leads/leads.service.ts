@@ -93,6 +93,35 @@ export class LeadsService {
           changedBy: userId,
         },
       });
+
+      // ============================================
+      // MARKETING FLOW: "CALL SILENT" DRIP SEQUENCE
+      // ============================================
+      if (data.currentStatus === 'Call Silent' && lead.phone) {
+        const { whatsappQueue } = require('../../queues/whatsapp.queue');
+        const phone = lead.phone;
+        
+        // Day 1: Missed You Earlier (Scheduled for Demo: 10s from now)
+        whatsappQueue.add('whatsapp-sequence-day1', 
+          { provider: 'meta', from: process.env.META_WHATSAPP_PHONE_ID || 'dummy', to: phone, message: "Hi there! We tried calling but missed you earlier. Is this a better time to chat?" },
+          { delay: 1000 * 10 } // 10 seconds for instant demo effect
+        );
+        // Day 2: Client Testimonial (Demo: 20s)
+        whatsappQueue.add('whatsapp-sequence-day2', 
+          { provider: 'meta', from: process.env.META_WHATSAPP_PHONE_ID || 'dummy', to: phone, message: "See how a similar business increased sales by 40% using our CRM platform! [Link]" },
+          { delay: 1000 * 20 }
+        );
+        // Day 4: Case Study (Demo: 30s)
+        whatsappQueue.add('whatsapp-sequence-day4', 
+          { provider: 'meta', from: process.env.META_WHATSAPP_PHONE_ID || 'dummy', to: phone, message: "Our latest case study breaks down exact numbers of AI lead qualification. Have a look!" },
+          { delay: 1000 * 30 }
+        );
+        // Day 6: Still Interested? (Demo: 40s)
+        whatsappQueue.add('whatsapp-sequence-day6', 
+          { provider: 'meta', from: process.env.META_WHATSAPP_PHONE_ID || 'dummy', to: phone, message: "Are you still interested in upgrading your CRM? Reply YES and our team will reach out immediately." },
+          { delay: 1000 * 40 }
+        );
+      }
     }
 
     return lead;
@@ -204,5 +233,55 @@ export class LeadsService {
           reject(error);
         });
     });
+  }
+
+  static async getMessages(organizationId: string, leadId: string) {
+    const lead = await prisma.lead.findFirst({ where: { id: leadId, organizationId } });
+    if (!lead) return [];
+
+    const convo = await prisma.conversation.findFirst({
+      where: { leadId },
+      include: { messages: { orderBy: { createdAt: 'asc' } } }
+    });
+    return convo ? convo.messages : [];
+  }
+
+  static async sendMessage(organizationId: string, leadId: string, text: string, sender: string) {
+    const lead = await prisma.lead.findFirst({ where: { id: leadId, organizationId } });
+    if (!lead) throw new Error('Lead not found');
+
+    let convo = await prisma.conversation.findFirst({ where: { leadId } });
+    if (!convo) {
+      convo = await prisma.conversation.create({ 
+        data: { 
+          leadId,
+          organizationId,
+          whatsappPhone: lead.phone || 'UNKNOWN' // Needed per schema
+        } 
+      });
+    }
+
+    const msg = await prisma.message.create({
+      data: {
+        conversationId: convo.id,
+        sender,
+        receiver: lead.phone || 'UNKNOWN',
+        direction: sender === 'agent' || sender === 'bot' ? 'Outbound' : 'Inbound',
+        messageType: 'Text',
+        content: text,
+      }
+    });
+
+    if (sender === 'agent' && lead.phone) {
+      const { whatsappQueue } = require('../../queues/whatsapp.queue');
+      whatsappQueue.add('whatsapp-reply', {
+        provider: 'meta',
+        from: process.env.META_WHATSAPP_PHONE_ID || 'dummy',
+        to: lead.phone,
+        message: text
+      });
+    }
+
+    return msg;
   }
 }

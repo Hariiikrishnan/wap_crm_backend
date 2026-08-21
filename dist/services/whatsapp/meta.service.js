@@ -6,8 +6,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.MetaWhatsAppService = void 0;
 const axios_1 = __importDefault(require("axios"));
 class MetaWhatsAppService {
-    static getHeaders() {
-        const token = process.env.META_WHATSAPP_TOKEN;
+    static getHeaders(systemToken) {
+        const token = systemToken || process.env.META_WHATSAPP_TOKEN;
         if (!token)
             throw new Error('META_WHATSAPP_TOKEN is not configured');
         return {
@@ -15,7 +15,7 @@ class MetaWhatsAppService {
             'Content-Type': 'application/json',
         };
     }
-    static async sendMessage(phoneNumberId, to, message) {
+    static async sendMessage(phoneNumberId, to, message, systemToken) {
         try {
             const url = `https://graph.facebook.com/v17.0/${phoneNumberId}/messages`;
             const payload = {
@@ -24,7 +24,7 @@ class MetaWhatsAppService {
                 type: 'text',
                 text: { body: message },
             };
-            const response = await axios_1.default.post(url, payload, { headers: this.getHeaders() });
+            const response = await axios_1.default.post(url, payload, { headers: this.getHeaders(systemToken) });
             return response.data;
         }
         catch (error) {
@@ -32,7 +32,7 @@ class MetaWhatsAppService {
             throw error;
         }
     }
-    static async sendTemplate(phoneNumberId, to, templateName, languageCode, components) {
+    static async sendTemplate(phoneNumberId, to, templateName, languageCode, components, systemToken) {
         try {
             const url = `https://graph.facebook.com/v17.0/${phoneNumberId}/messages`;
             const payload = {
@@ -45,11 +45,11 @@ class MetaWhatsAppService {
                     components,
                 },
             };
-            const response = await axios_1.default.post(url, payload, { headers: this.getHeaders() });
+            const response = await axios_1.default.post(url, payload, { headers: this.getHeaders(systemToken) });
             return response.data;
         }
         catch (error) {
-            console.error('Error sending Meta WhatsApp template:', error);
+            console.error('Error sending Meta WhatsApp template:', error.response?.data || error.message);
             throw error;
         }
     }

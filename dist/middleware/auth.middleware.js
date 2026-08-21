@@ -5,13 +5,19 @@ const jwt_1 = require("../utils/jwt");
 const server_1 = require("../server");
 const authenticate = async (req, res, next) => {
     try {
+        let token = '';
         const authHeader = req.headers.authorization;
-        if (!authHeader?.startsWith('Bearer ')) {
+        if (authHeader?.startsWith('Bearer ')) {
+            token = authHeader.split(' ')[1];
+        }
+        else if (req.query.token) {
+            token = req.query.token;
+        }
+        else {
             const error = new Error('Authentication required');
             error.statusCode = 401;
             throw error;
         }
-        const token = authHeader.split(' ')[1];
         const decoded = (0, jwt_1.verifyAccessToken)(token);
         // Verify user still exists and belongs to the organization
         const user = await server_1.prisma.user.findUnique({
@@ -30,6 +36,7 @@ const authenticate = async (req, res, next) => {
         next();
     }
     catch (err) {
+        console.error('DEBUG - Auth Middleware Exception:', err);
         const error = new Error('Invalid or expired token');
         error.statusCode = 401;
         next(error);

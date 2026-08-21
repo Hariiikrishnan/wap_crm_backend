@@ -12,21 +12,49 @@ export class AiCreditsService {
     };
   }
 
-  static async generateLeadScore(leadData: any, conversationHistory: any[]) {
+  static async qualifyLeadAndGenerateReply(leadData: any, conversationHistory: any[]) {
     try {
       const response = await axios.post(
-        'https://api.aicredits.in/v1/chat/completions', // Assuming standard OpenAI compatible endpoint
+        'https://api.aicredits.in/v1/chat/completions',
         {
-          model: 'gpt-4o-mini', // or whatever model they support
+          model: 'gpt-4o-mini',
           messages: [
             {
               role: 'system',
-              content: 'You are an AI assistant that scores leads from 0 to 100 based on their profile and conversation history. Return only a JSON object like {"score": 85, "reason": "Interested in premium plan"}.',
+              content: `You are an expert AI Sales Assistant. Your goal is to qualify a lead by asking a series of conversational questions over WhatsApp.
+You must find out: 
+1. Requirement (What do they need?)
+2. Budget (What is their budget range?)
+3. Purchase Timeline (When are they looking to buy?)
+4. Interest Level (High, Medium, Low)
+
+Lead Profile:
+${JSON.stringify(leadData)}
+
+Instructions:
+1. Examine the conversation history.
+2. If any of the 4 qualification criteria are missing, generate a polite, short conversational message asking for ONE piece of missing info.
+3. If all criteria are met, classify the lead as HOT, WARM, or COLD.
+   - HOT: Budget is sufficient, Timeline is fast, Interest is high.
+   - WARM: Interest is there but budget/timeline is moderate.
+   - COLD: Low interest or budget misfit.
+4. Return a JSON object with this exact structure:
+{
+  "nextMessageToUser": "The message to send to the user, or null if fully qualified and closed.",
+  "qualificationStatus": "Needs_More_Info" | "HOT" | "WARM" | "COLD",
+  "extractedData": {
+    "Requirement": "string or null",
+    "Budget": "string or null",
+    "Purchase Timeline": "string or null",
+    "Interest Level": "string or null"
+  },
+  "recommendation": "string explaining why we should call or not"
+}`
             },
             {
               role: 'user',
-              content: JSON.stringify({ leadData, conversationHistory }),
-            },
+              content: `History:\n${JSON.stringify(conversationHistory)}`
+            }
           ],
           response_format: { type: 'json_object' }
         },
@@ -36,7 +64,7 @@ export class AiCreditsService {
       const content = response.data.choices[0].message.content;
       return JSON.parse(content);
     } catch (error) {
-      console.error('Error generating lead score:', error);
+      console.error('Error generating lead qualification:', error);
       throw error;
     }
   }

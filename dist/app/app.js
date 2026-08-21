@@ -16,6 +16,7 @@ const leads_routes_1 = __importDefault(require("../modules/leads/leads.routes"))
 const crm_routes_1 = __importDefault(require("../modules/crm/crm.routes"));
 const analytics_routes_1 = __importDefault(require("../modules/analytics/analytics.routes"));
 const webhooks_routes_1 = __importDefault(require("../modules/webhooks/webhooks.routes"));
+const integrations_routes_1 = __importDefault(require("../modules/integrations/integrations.routes"));
 const billing_routes_1 = __importDefault(require("../modules/billing/billing.routes"));
 const settings_routes_1 = __importDefault(require("../modules/settings/settings.routes"));
 const swagger_1 = require("../config/swagger");
@@ -50,6 +51,7 @@ app.use('/api/v1/leads', leads_routes_1.default);
 app.use('/api/v1/crm', crm_routes_1.default);
 app.use('/api/v1/analytics', analytics_routes_1.default);
 app.use('/api/v1/webhooks', webhooks_routes_1.default);
+app.use('/api/v1/integrations', integrations_routes_1.default);
 app.use('/api/v1/billing', billing_routes_1.default);
 app.use('/api/v1/settings', settings_routes_1.default);
 // Global Error Handler

@@ -27,7 +27,7 @@ exports.updateLeadSchema = zod_1.z.object({
 exports.bulkUpdateSchema = zod_1.z.object({
     body: zod_1.z.object({
         leadIds: zod_1.z.array(zod_1.z.string().uuid()),
-        data: zod_1.z.record(zod_1.z.any()),
+        data: zod_1.z.record(zod_1.z.string(), zod_1.z.any()),
     }),
 });
 exports.assignLeadSchema = zod_1.z.object({

@@ -35,6 +35,27 @@ model Organization {
   auditLogs        AuditLog[]
   templates        Template[]
   notifications    Notification[]
+  integration      Integration?
+}
+
+model Integration {
+  id                               String    @id @default(uuid())
+  organizationId                   String    @unique
+  organization                     Organization @relation(fields: [organizationId], references: [id])
+  
+  // Dynamic Multi-Tenant WhatsApp Storage
+  whatsappIntegrationType          String?   // "EXISTING_WA" or "NEW_NUMBER"
+  metaWhatsappPhoneId              String?   @unique
+  metaWabaId                       String?   
+  metaSystemToken                  String?   
+  
+  // Verification Tracking
+  verificationStatus               String?   @default("UNVERIFIED") // "UNVERIFIED", "PENDING_GST", "VERIFIED"
+  verificationDocumentUrl          String?   
+  messagingLimit                   Int       @default(250)
+  
+  createdAt                        DateTime  @default(now())
+  updatedAt                        DateTime  @updatedAt
 }
 
 model User {

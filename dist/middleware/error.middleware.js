@@ -12,7 +12,7 @@ const globalErrorHandler = (err, req, res, next) => {
         return res.status(400).json({
             success: false,
             message: 'Validation Error',
-            errors: err.errors,
+            errors: err.errors || err.issues,
         });
     }
     const statusCode = err.statusCode || 500;

@@ -70,6 +70,41 @@ class LeadsController {
             next(error);
         }
     }
+    static async uploadCsv(req, res, next) {
+        try {
+            const file = req.file;
+            if (!file) {
+                return res.status(400).json({ success: false, message: 'No CSV file uploaded' });
+            }
+            const result = await leads_service_1.LeadsService.processCsvUpload(req.user.organizationId, req.user.id, file.buffer);
+            res.status(200).json({
+                success: true,
+                message: 'CSV uploaded and processed successfully',
+                data: result,
+            });
+        }
+        catch (error) {
+            next(error);
+        }
+    }
+    static async getMessages(req, res, next) {
+        try {
+            const messages = await leads_service_1.LeadsService.getMessages(req.user.organizationId, req.params.id);
+            res.status(200).json({ success: true, data: messages });
+        }
+        catch (error) {
+            next(error);
+        }
+    }
+    static async sendMessage(req, res, next) {
+        try {
+            const msg = await leads_service_1.LeadsService.sendMessage(req.user.organizationId, req.params.id, req.body.text, 'agent');
+            res.status(200).json({ success: true, data: msg });
+        }
+        catch (error) {
+            next(error);
+        }
+    }
 }
 exports.LeadsController = LeadsController;
 //# sourceMappingURL=leads.controller.js.map
